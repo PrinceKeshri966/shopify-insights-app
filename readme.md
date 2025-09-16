@@ -20,7 +20,6 @@ A multi-tenant Shopify data ingestion and analytics platform built for the Xeno 
 - MySQL with Sequelize ORM
 - JWT authentication
 - Shopify Admin API integration
-- Automated sync scheduler with node-cron
 
 **Frontend:**
 - React.js with hooks
@@ -64,13 +63,7 @@ SHOPIFY_WEBHOOK_SECRET=your_webhook_secret_key
 4. Get your API Key and Secret Key
 5. Add sample data to your development store
 
-### 3. Database Setup
-
-```sql
-CREATE DATABASE shopify_insights;
-```
-
-### 4. Installation
+### 3. Installation
 
 ```bash
 # Install dependencies
@@ -91,7 +84,6 @@ npm run dev
 - `GET /api/shopify/auth` - Initialize Shopify OAuth
 - `GET /api/shopify/callback` - OAuth callback handler
 - `POST /api/shopify/sync` - Manual data sync
-- `POST /api/shopify/webhook/:event` - Webhook handlers
 
 ### Analytics
 - `GET /api/analytics/dashboard` - Dashboard statistics
@@ -142,8 +134,6 @@ Set up webhooks in your Shopify app settings:
 
 ✅ Multi-tenant architecture with data isolation
 ✅ Shopify OAuth integration
-✅ Real-time webhooks for data sync
-✅ Automated sync scheduler (30-minute intervals)
 ✅ Interactive dashboard with charts
 ✅ Date range filtering
 ✅ Top customers analysis
@@ -154,7 +144,6 @@ Set up webhooks in your Shopify app settings:
 ## Trade-offs & Assumptions
 
 - **Simplified Auth**: Basic JWT without refresh tokens
-- **Database**: MySQL chosen over PostgreSQL for simplicity
 - **Webhooks**: Basic HMAC verification implemented
 - **Error Handling**: Basic error states, could be more granular
 - **Performance**: No caching layer implemented yet
@@ -188,56 +177,3 @@ Set up webhooks in your Shopify app settings:
 4. **Architecture Overview** (1 min)
    - Multi-tenancy explanation
    - Real-time sync demonstration
-
-## Contact & Support
-
-For questions about this implementation:
-- GitHub: [Your GitHub Profile]
-- Email: [Your Email]
-- LinkedIn: [Your LinkedIn Profile]
-
----
-
-Built with ❤️ for the Xeno FDE Internship Assignment className="header">
-        <div className="header-content">
-          <div className="logo">
-            <span>📊</span>
-            <span>Shopify Insights</span>
-          </div>
-
-          <div className="header-actions">
-            {shopifyConnected ? (
-              <div className="sync-status">
-                <div className="sync-indicator"></div>
-                <span>Last sync: {formatSyncTime(lastSync)}</span>
-              </div>
-            ) : (
-              <div className="sync-status" style={{ background: '#fef3c7', borderColor: '#f59e0b', color: '#92400e' }}>
-                <span>⚠️ Shopify not connected</span>
-              </div>
-            )}
-
-            <button 
-              className="btn btn-secondary" 
-              onClick={handleSync} 
-              disabled={syncing}
-              style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}
-            >
-              {syncing ? '⏳ Syncing...' : '🔄 Sync'}
-            </button>
-
-            <div className="user-menu">
-              <span>👤 {user?.email}</span>
-              <button 
-                onClick={logout} 
-                className="btn btn-secondary"
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
