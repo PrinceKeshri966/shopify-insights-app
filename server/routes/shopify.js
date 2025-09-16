@@ -20,56 +20,6 @@ const shopify = shopifyApi({
   apiVersion: LATEST_API_VERSION,
 });
 
-// router.get("/auth", auth, async (req, res) => {
-//   const { tenantId } = req.user;
-//   const tenant = await TenantModel.findByPk(tenantId);
-
-//   if (!tenant) return res.status(404).json({ error: "Tenant not found" });
-
-//   const shop = tenant.shopifyDomain;
-//   const scopes = "read_customers,read_orders,read_products";
-//   const redirectUri = `${process.env.BACKEND_URL}/api/shopify/callback`;
-//   const state = crypto.randomBytes(16).toString("hex");
-
-//   res.cookie("shopify_oauth_state", state, { httpOnly: true, secure: true });
-
-//   const authUrl =
-//     `https://${shop}/admin/oauth/authorize?` +
-//     `client_id=${process.env.SHOPIFY_API_KEY}&` +
-//     `scope=${scopes}&` +
-//     `redirect_uri=${redirectUri}&` +
-//     `state=${state}`;
-
-//   // res.redirect(authUrl);
-//   return res.redirect(authUrl);
-// });
-
-// router.get("/callback", async (req, res) => {
-//   const { code, shop, state } = req.query;
-//   const storedState = req.cookies["shopify_oauth_state"];
-//   if (state !== storedState) return res.status(403).send("Invalid state");
-
-//   const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify({
-//       client_id: process.env.SHOPIFY_API_KEY,
-//       client_secret: process.env.SHOPIFY_API_SECRET,
-//       code,
-//     }),
-//   });
-
-//   const data = await response.json();
-
-//   if (!data.access_token)
-//     return res.status(400).json({ error: "No access token" });
-
-//   const tenant = await TenantModel.findOne({ where: { shopifyDomain: shop } });
-//   await tenant.update({ shopifyAccessToken: data.access_token });
-
-//   res.redirect(`${process.env.FRONTEND_URL}/dashboard?connected=true`);
-// });
-
 router.get("/auth", auth, async (req, res) => {
   try {
     console.log("Decoded user from JWT:", req.user);
@@ -103,19 +53,16 @@ router.get("/callback", async (req, res) => {
   try {
     const { code, shop, state } = req.query;
     if (!code || !shop || !state) {
-      console.error("Callback missing params:", req.query);
+      console.error("params not found:", req.query);
       return res.status(400).send("Missing code/shop/state");
     }
 
-    // Find tenant by saved oauthState
     const tenant = await TenantModel.findOne({ where: { oauthState: state } });
     if (!tenant) {
       console.error("No tenant found for state:", state);
-      // show a helpful page to the user
       return res.status(400).send("Invalid OAuth state. Try connecting again.");
     }
 
-    // Exchange code for access token
     const tokenResp = await axios.post(`https://${shop}/admin/oauth/access_token`, {
       client_id: process.env.SHOPIFY_API_KEY,
       client_secret: process.env.SHOPIFY_API_SECRET,
