@@ -1,5 +1,5 @@
 import express from "express"
-import {TenantModel, UserModel} from "../models/index.js";
+import {TenantModel} from "../models/index.js";
 import auth from "../middleware/auth.js";
 
 const router = express.Router();
@@ -7,7 +7,7 @@ const router = express.Router();
 router.post('/', auth, async (req, res) => {
   try {
     const { name, shopifyDomain, shopifyAccessToken } = req.body;
-    const tenant = await Tenant.create({
+    const tenant = await TenantModel.create({
       name,
       shopifyDomain,
       shopifyAccessToken
@@ -21,7 +21,7 @@ router.post('/', auth, async (req, res) => {
 
 router.get('/:id', auth, async (req, res) => {
   try {
-    const tenant = await Tenant.findByPk(req.params.id);
+    const tenant = await TenantModel.findByPk(req.params.id);
     if (!tenant) return res.status(404).json({ error: 'Tenant not found' });
     res.json({ tenant });
   } catch (err) {
@@ -32,7 +32,7 @@ router.get('/:id', auth, async (req, res) => {
 
 router.get('/', auth, async (req, res) => {
   try {
-    const tenants = await Tenant.findAll();
+    const tenants = await TenantModel.findAll();
     res.json(tenants);
   } catch (err) {
     console.error('List tenants error:', err);
@@ -42,7 +42,7 @@ router.get('/', auth, async (req, res) => {
 
 router.put('/:id', auth, async (req, res) => {
   try {
-    const tenant = await Tenant.findByPk(req.params.id);
+    const tenant = await TenantModel.findByPk(req.params.id);
     if (!tenant) return res.status(404).json({ error: 'Tenant not found' });
     await tenant.update(req.body);
     res.json({ tenant });
