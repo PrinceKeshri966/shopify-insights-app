@@ -1,7 +1,7 @@
 import express from "express"
-import Tenant from "../models/Tenant.js";
-import User from "../models/User.js";
+import {TenantModel, UserModel} from "../models/index.js";
 import auth from "../middleware/auth.js";
+
 const router = express.Router();
 
 router.post('/', auth, async (req, res) => {
@@ -36,7 +36,7 @@ router.get('/', auth, async (req, res) => {
     res.json(tenants);
   } catch (err) {
     console.error('List tenants error:', err);
-    res.status(500).json({ error: 'Failed to list tenants' });
+    res.status(500).json({ error: 'Failed to get tenants' });
   }
 });
 
@@ -51,4 +51,4 @@ router.put('/:id', auth, async (req, res) => {
     res.status(500).json({ error: 'Failed to update tenant' });
   }
 });
-export default router
+export default router;
